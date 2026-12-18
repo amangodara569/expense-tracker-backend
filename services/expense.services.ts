@@ -15,6 +15,9 @@ export interface CreateExpenseInput {
 }
 export type UpdateExpenseInput = Partial<CreateExpenseInput>;
 //create a new expense
+
+
+
 export async function createExpense(
     input: CreateExpenseInput
 ): Promise<ExpenseDocument> {
