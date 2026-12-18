@@ -3,16 +3,16 @@ import {
   createExpense,
   getAllExpenses,
   getExpenseById,
-  updateExpense,
-  deleteExpense,
-} from '../controllers/expense.controller.js';
+  updateExpenseById,
+  deleteExpenseById,
+} from '../controllers/expense.controllers.js';
 
-const router = Router();
+const router: Router = Router();
 
 router.post('/', createExpense);
 router.get('/', getAllExpenses);
 router.get('/:id', getExpenseById);
-router.put('/:id', updateExpense);
-router.delete('/:id', deleteExpense);
+router.put('/:id', updateExpenseById);
+router.delete('/:id', deleteExpenseById);
 
 export default router;

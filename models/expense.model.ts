@@ -35,6 +35,6 @@ const expenseSchema = new Schema<Expense>(
   },
 );
 
-export const ExpenseModel = mongoose.model<ExpenseDocument>('Expense', expenseSchema);
+export const ExpenseModel = mongoose.model<Expense>('Expense', expenseSchema);
 
 export default ExpenseModel;

@@ -5,6 +5,7 @@ import {
   type CreateExpenseInput,
   type UpdateExpenseInput,
 } from '../services/expense.services.js';
+import { type ExpenseDocument} from '../models/expense.model.js';
 import mongoose from 'mongoose';
 
 
@@ -34,10 +35,11 @@ function handleControllerError(res: Response<ErrorResponse>, error: unknown) {
   //this is for mongoose cast error, which occurs when the id is not a valid ObjectId
   if (error instanceof mongoose.Error.CastError) {
     console.error(error);
-    res.status(500).json({
+    res.status(400).json({
       status: 'error',
-      message: 'An error occurred while processing your request',
+      message: 'Invalid value in request',
     });
+    return;
   }
   //this is for mongoose validation error, which occurs when the input data does not match the schema
   if (error instanceof mongoose.Error.ValidationError) {
@@ -46,13 +48,14 @@ function handleControllerError(res: Response<ErrorResponse>, error: unknown) {
       status: 'error',
       message: error.message,
     });
-  } else {
-    console.error(error);
-    res.status(500).json({
-      status: 'error',
-      message: 'An error occurred while processing your request',
-    });
+    return;
   }
+  //if not in above if block , then handled by this univeral one
+  console.error(error);
+  res.status(500).json({
+    status: 'error',
+    message: 'An error occurred while processing your request',
+  });
 }
 
 //createExpense controller
@@ -61,11 +64,11 @@ function handleControllerError(res: Response<ErrorResponse>, error: unknown) {
 export async function createExpense(
   req: Request<
     Record<string, string>,//is this the params type? yes, it is the type of the params object in the request. In this case, it is an object with string keys and string values, which represents the parameters in the URL.
-    SuccessResponse<expenseService.CreateExpenseInput> | ErrorResponse,
+    SuccessResponse<ExpenseDocument > | ErrorResponse,
     CreateExpenseInput
   >,
   res: Response<
-    SuccessResponse<expenseService.CreateExpenseInput> | ErrorResponse
+    SuccessResponse<ExpenseDocument > | ErrorResponse
   >,
 ): Promise<void> {
   try {
@@ -118,7 +121,7 @@ export async function getExpenseById(
         }
         res.status(200).json({
             status:"success",
-            count: expense.length,
+            //count: expense.length, doesnt make sense for object
             data:expense
         })
     }catch(error){
@@ -157,7 +160,7 @@ export async function updateExpenseById(
 
 //for delete expense by id
 export async function deleteExpenseById(
-    req: Request<{id: string}, SuccessResponse<unknown> | ErrorResponse>, 
+    req: Request<{id: string}>,
     res: Response<SuccessResponse<unknown> | ErrorResponse>
 ): Promise<void>{
     try{
